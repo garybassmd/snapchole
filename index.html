@@ -9,7 +9,7 @@ h1{font-size:38px;line-height:1.15;font-weight:700;letter-spacing:-.65px;color:#
 
 #presenter-shortcut{position:fixed;right:16px;top:12px;z-index:6;background:#16364c;border:1px solid #b6c9d4;padding:9px 15px;font-weight:650;box-shadow:0 2px 6px #0003}
 #presenter-shortcut[hidden],:fullscreen #presenter-shortcut{display:none}
-#presenter-dialog{width:min(470px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;border:1px solid #b6c9d4;border-radius:12px;padding:26px;color:#16364c;background:#fcfdfb;box-shadow:0 15px 45px #0005}
+#presenter-dialog{width:min(680px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;border:1px solid #b6c9d4;border-radius:12px;padding:26px;color:#16364c;background:#fcfdfb;box-shadow:0 15px 45px #0005}
 #presenter-dialog::backdrop{background:#101e28aa}
 #presenter-dialog h2{font-size:25px;margin:0 0 8px}#presenter-dialog p{font-size:14px;line-height:1.5;color:#536b79;margin:0 0 18px}
 #presenter-dialog label{display:block;font-weight:650;font-size:15px;margin:14px 0 6px}
@@ -18,11 +18,28 @@ h1{font-size:38px;line-height:1.15;font-weight:700;letter-spacing:-.65px;color:#
 #presenter-dialog .actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:22px}
 #presenter-dialog button{border-radius:6px;color:#16364c;border:1px solid #a6b8c2;background:white}
 #presenter-dialog button[type=submit]{background:#155289;color:white;border-color:#155289}#presenter-dialog button:hover{outline:2px solid #82afd3}
+
+#presenter-dialog .presenter-roster-field{min-width:0;border:0;margin:0;padding:0}
+#presenter-dialog .presenter-roster-field legend{font-size:15px;font-weight:700;margin:0 0 8px;padding:0;color:#155289}
+#presenter-dialog .presenter-roster{max-height:min(38vh,330px);overflow-y:auto;border:1px solid #a6b8c2;border-radius:7px;background:#fff;scrollbar-gutter:stable}
+#presenter-dialog .presenter-choice{display:block;width:100%;text-align:left;padding:10px 13px;border:0;border-bottom:1px solid #e1e8ea;border-radius:0;background:#fff;line-height:1.35;color:#16364c;cursor:pointer}
+#presenter-dialog .presenter-choice:last-child{border-bottom:0}
+#presenter-dialog .presenter-choice:hover{background:#f0f6f8;outline:none}
+#presenter-dialog .presenter-choice[aria-pressed=true]{background:#e5f0f5;box-shadow:inset 4px 0 #155289}
+#presenter-dialog .presenter-choice:focus-visible{outline:2px solid #628d56;outline-offset:-2px}
+#presenter-dialog .presenter-choice .choice-name{font-size:15px;font-weight:700}
+#presenter-dialog .presenter-choice .choice-affiliation{display:block;font-size:13px;color:#536b79;margin-top:3px;font-weight:400}
+#presenter-dialog .presenter-detail-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:16px}
+#presenter-dialog .presenter-detail-heading h3{margin:0;font-size:15px;color:#155289}
+#presenter-dialog #presenter-custom{font-size:13px;padding:5px 9px}
+#presenter-dialog .presenter-detail-heading+label{margin-top:8px}
 </style></head><body><main id="stage" tabindex="0" aria-label="SnapChole animated presentation"><header><p id="eyebrow"></p><h1></h1></header><div id="scenes"></div><img id="brand" alt="CESOR"><span id="position"></span><div class="progress"></div></main><nav id="controls" aria-label="Presentation controls"><button id="prev" aria-label="Previous build">←</button><button id="next" aria-label="Next build">Next →</button><button id="replay">Replay scene</button><button id="run">10 min</button><button id="play">Play scene</button><button onclick="showFig(1)">Figures</button><button id="index">Scenes</button><button id="note">Notes</button><button id="presenter-open">Presenter</button><button id="full">Full screen</button></nav><button id="presenter-shortcut" aria-haspopup="dialog" hidden>Set presenter</button>
 <dialog id="presenter-dialog" aria-labelledby="presenter-title"><form id="presenter-form">
   <h2 id="presenter-title">Personalise this talk</h2>
-  <p>Your name and centre appear on the title slide. They are saved only in this browser.</p>
-  <label for="presenter-name">Presenter name</label><input id="presenter-name" name="presenter-name" maxlength="100" autocomplete="name" required>
+  <p>Choose a study presenter or enter your own details. Your title-slide credit is saved only in this browser.</p>
+  <fieldset class="presenter-roster-field"><legend>Steering group (A–Z by surname)</legend><div id="presenter-roster" class="presenter-roster" role="group" aria-label="Steering group presenters"></div></fieldset>
+  <div class="presenter-detail-heading"><h3>Presenter details</h3><button id="presenter-custom" type="button">Use custom presenter</button></div>
+  <label for="presenter-name">Name and degrees</label><input id="presenter-name" name="presenter-name" maxlength="100" autocomplete="name" required>
   <label for="presenter-centre">Centre / institution</label><input id="presenter-centre" name="presenter-centre" maxlength="150" autocomplete="organization" required>
   <div class="actions"><button id="presenter-reset" type="button">Use study leads</button><button id="presenter-cancel" type="button">Cancel</button><button type="submit">Save and preview</button></div>
 </form></dialog><aside id="notes" aria-label="Presenter notes"></aside><aside id="overview" aria-label="Scene index"></aside><div id="tip">Space / → to advance • ← to rewind • R replay • P play scene • N notes • E presenter • F full screen</div><script>
@@ -334,15 +351,54 @@ const presenterCentreSecond=presenterCredit('',64,568,20,M);
 presenterCredit('On behalf of the SnapChole Steering Group',64,603,17,T,true);
 const presenterMeasure=document.createElement('canvas').getContext('2d');
 function fitPresenterText(text,maxWidth,baseSize,minSize,weight){let size=baseSize;do{presenterMeasure.font=`${weight} ${size}px Public, Arial, sans-serif`;if(presenterMeasure.measureText(text).width<=maxWidth||size<=minSize)return size;size--}while(size>0)}
-function presenterCentreLines(text){presenterMeasure.font='400 19px Public, Arial, sans-serif';const maxWidth=820;let first='',remaining=[];for(const word of text.split(/\s+/)){const test=first?first+' '+word:word;if(!remaining.length&&presenterMeasure.measureText(test).width<=maxWidth)first=test;else remaining.push(word)}return [first||remaining.shift()||'',remaining.join(' ')]}
-function setPresenterCredit(credit,text,size,weight){const el=credit.el.querySelector('text');el.textContent=text;el.setAttribute('font-size',String(fitPresenterText(text,820,size,15,weight)))}
+function presenterCentreLines(text){const affiliations=text.split(' · ');if(affiliations.length===2)return affiliations;presenterMeasure.font='400 19px Public, Arial, sans-serif';const maxWidth=820;let first='',remaining=[];for(const word of text.split(/\s+/)){const test=first?first+' '+word:word;if(!remaining.length&&presenterMeasure.measureText(test).width<=maxWidth)first=test;else remaining.push(word)}return [first||remaining.shift()||'',remaining.join(' ')]}
+function setPresenterCredit(credit,text,size,weight){
+  const el=credit.el.querySelector('text');el.textContent=text;
+  const fitted=fitPresenterText(text,780,size,15,weight);
+  el.setAttribute('font-size',String(fitted));el.style.fontSize=fitted+'px';
+}
 function syncPresenterCredits(){const custom=Boolean(presenterDetails.name.trim()&&presenterDetails.centre.trim());presenterDefaultCredits.forEach(o=>o.el.style.display=custom?'none':'');presenterNewCredits.forEach(o=>o.el.style.display=custom?'':'none');if(custom){setPresenterCredit(presenterNameCredit,presenterDetails.name,30,700);const [a,b]=presenterCentreLines(presenterDetails.centre);setPresenterCredit(presenterCentreFirst,a,20,400);setPresenterCredit(presenterCentreSecond,b,20,400)}intro.cues[6]=custom?'Introduce the local presenter and centre.':'Introduce Gary A Bass and Stefano P. B. Cioffi.';const shortcut=document.querySelector('#presenter-shortcut');shortcut.hidden=current!==0;shortcut.textContent=custom?'Edit presenter':'Set presenter'}
 const presenterDialog=document.querySelector('#presenter-dialog');
-function openPresenter(){stopPlay();document.querySelector('#presenter-name').value=presenterDetails.name;document.querySelector('#presenter-centre').value=presenterDetails.centre;if(!presenterDialog.open)presenterDialog.showModal();document.querySelector('#presenter-name').focus()}
+const presenterRoster=[{"name": "Michele Altomare", "degrees": "MD, PhD", "centre": "Niguarda University Hospital, Milan, Italy"}, {"name": "Gary Alan Bass", "degrees": "MD, MSc, MBA, PhD, FICS, FEBS (Em Surg)", "centre": "CESOR, Perelman School of Medicine, University of Pennsylvania, Philadelphia, USA"}, {"name": "Stefania Cimbanassi", "degrees": "MD, FACS", "centre": "Niguarda University Hospital, Milan, Italy"}, {"name": "Stefano P. B. Cioffi", "degrees": "MD, PhD", "centre": "Niguarda University Hospital, Milan, Italy · CESOR, University of Pennsylvania, Philadelphia, USA"}, {"name": "Dane Isenberg", "degrees": "PhD", "centre": "Department of Mathematics and Statistics, Villanova University, USA"}, {"name": "Lewis J. Kaplan", "degrees": "MD, FACS, FCCP, FSIS, MCCM", "centre": "University of Pennsylvania, Philadelphia, USA · Corporal Michael J. Crescenz VA Medical Center, Philadelphia, USA"}, {"name": "Hayato Kurihara", "degrees": "MD, FACS, hFEBS (Em Surg)", "centre": "Policlinico di Milano, Milan, Italy"}, {"name": "Laura Kvasnicová", "degrees": "MUDr", "centre": "Nemocnice TGM Hodonín, Czechia"}, {"name": "Matthew J. Lee", "degrees": "MBChB, PhD, FRCS", "centre": "University of Birmingham, Birmingham, UK"}, {"name": "Isidro Martínez-Casas", "degrees": "MD, PhD, FACS, hFEBS (Em Surg)", "centre": "Virgen del Rocío Hospital, Seville, Spain"}, {"name": "Nandita Mitra", "degrees": "PhD", "centre": "Department of Biostatistics, Epidemiology and Informatics, University of Pennsylvania, Philadelphia, USA"}];
+const presenterNameInput=document.querySelector('#presenter-name');
+const presenterCentreInput=document.querySelector('#presenter-centre');
+const presenterRosterList=document.querySelector('#presenter-roster');
+const presenterChoiceButtons=[];
+function presenterFullName(person){return `${person.name}, ${person.degrees}`}
+function syncPresenterChoice(){
+  presenterChoiceButtons.forEach((button,i)=>{
+    const person=presenterRoster[i];
+    const selected=presenterNameInput.value.trim()===presenterFullName(person)&&presenterCentreInput.value.trim()===person.centre;
+    button.setAttribute('aria-pressed',String(selected));
+  });
+}
+function selectPresenter(person){
+  presenterNameInput.value=presenterFullName(person);
+  presenterCentreInput.value=person.centre;
+  syncPresenterChoice();
+}
+presenterRoster.forEach(person=>{
+  const button=document.createElement('button');
+  button.type='button';button.className='presenter-choice';button.setAttribute('aria-pressed','false');
+  const name=document.createElement('span');name.className='choice-name';name.textContent=presenterFullName(person);
+  const centre=document.createElement('span');centre.className='choice-affiliation';centre.textContent=person.centre;
+  button.append(name,centre);button.addEventListener('click',()=>selectPresenter(person));
+  presenterRosterList.append(button);presenterChoiceButtons.push(button);
+});
+presenterNameInput.addEventListener('input',syncPresenterChoice);
+presenterCentreInput.addEventListener('input',syncPresenterChoice);
+document.querySelector('#presenter-custom').addEventListener('click',()=>{
+  presenterNameInput.value='';presenterCentreInput.value='';syncPresenterChoice();presenterNameInput.focus();
+});
+function openPresenter(){
+  stopPlay();presenterNameInput.value=presenterDetails.name;presenterCentreInput.value=presenterDetails.centre;syncPresenterChoice();
+  if(!presenterDialog.open)presenterDialog.showModal();
+  const selected=presenterChoiceButtons.find(button=>button.getAttribute('aria-pressed')==='true');
+  if(selected)selected.focus();else if(presenterDetails.name)presenterNameInput.focus();else presenterChoiceButtons[0].focus();
+}
 function storePresenter(details){presenterDetails=details;try{if(details.name&&details.centre)localStorage.setItem(presenterStorageKey,JSON.stringify(details));else localStorage.removeItem(presenterStorageKey)}catch{};presenterDialog.close();go(0,scenes[0].max)}
-document.querySelector('#presenter-form').addEventListener('submit',event=>{event.preventDefault();const name=document.querySelector('#presenter-name').value.trim();const centre=document.querySelector('#presenter-centre').value.trim();if(name&&centre)storePresenter({name,centre})});
+document.querySelector('#presenter-form').addEventListener('submit',event=>{event.preventDefault();const name=presenterNameInput.value.trim();const centre=presenterCentreInput.value.trim();if(name&&centre)storePresenter({name,centre})});
 document.querySelector('#presenter-reset').onclick=()=>storePresenter({name:'',centre:''});document.querySelector('#presenter-cancel').onclick=()=>presenterDialog.close();document.querySelector('#presenter-open').onclick=openPresenter;document.querySelector('#presenter-shortcut').onclick=openPresenter;
-content[scenes.indexOf(net)].script="On 21 December, SnapChole had 75 centre sign-ups across 29 countries. All 75 are represented on the map. These are expressions of participation. How many hospitals ultimately contribute to each comparison depends on eligibility, local treatment choices and follow-up.";
 const extendedAnimationScene=scenes[10];
 const regionalZoom=scene('The European and Italian network','SnapChole   /   Centre registrations   •   21 December 2026',2,['Show the regional centre totals.','Locate the network by city and compare country totals.','Zoom into Italy and review the participating cities.'])
 item(regionalZoom,0,0,"<text x=\"48\" y=\"153\" font-size=\"21\" fill=\"#155289\" font-weight=\"700\" text-anchor=\"start\">EUROPE + TÜRKİYE</text><text x=\"48\" y=\"192\" font-size=\"35\" fill=\"#155289\" font-weight=\"700\" text-anchor=\"start\">43</text><text x=\"116\" y=\"188\" font-size=\"21\" fill=\"#18364d\" font-weight=\"400\" text-anchor=\"start\">distinct centres</text><text x=\"315\" y=\"190\" font-size=\"20\" fill=\"#526874\" font-weight=\"700\" text-anchor=\"start\">15 countries</text><text x=\"680\" y=\"153\" font-size=\"21\" fill=\"#497841\" font-weight=\"700\" text-anchor=\"start\">ITALY</text><text x=\"680\" y=\"192\" font-size=\"35\" fill=\"#497841\" font-weight=\"700\" text-anchor=\"start\">14</text><text x=\"746\" y=\"188\" font-size=\"21\" fill=\"#18364d\" font-weight=\"400\" text-anchor=\"start\">distinct centres</text><text x=\"950\" y=\"190\" font-size=\"20\" fill=\"#526874\" font-weight=\"700\" text-anchor=\"start\">11 cities</text><line x1=\"650\" y1=\"136\" x2=\"650\" y2=\"589\" stroke=\"#b6c9d1\" stroke-width=\"1.5\"/><line x1=\"48\" y1=\"205\" x2=\"620\" y2=\"205\" stroke=\"#b6c9d1\" stroke-width=\"1\"/><line x1=\"680\" y1=\"205\" x2=\"1230\" y2=\"205\" stroke=\"#b6c9d1\" stroke-width=\"1\"/><text x=\"48\" y=\"617\" font-size=\"16\" fill=\"#526874\" font-weight=\"400\" text-anchor=\"start\">City markers show approximate locations of registered centres. Local activation and patient recruitment follow.</text><text x=\"48\" y=\"642\" font-size=\"15\" fill=\"#526874\" font-weight=\"400\" text-anchor=\"start\">Source: SnapChole cleaned centre-enrolment data, 21 December 2026 · Europe including Türkiye; Madeira inset.</text>",0)
