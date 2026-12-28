@@ -99,8 +99,8 @@ jobs:
            p.write_text(s)
           PY
           git hash-object clinical.html index.html
-          test "$(git hash-object clinical.html)" = 5969a5ddc194c3fb580c2766624c6b4de02151bd
-          test "$(git hash-object index.html)" = eb6ba7579e6955bcba49e2112dab12582d5dc7b4
+          test "$(git hash-object clinical.html)" = eb6ba7579e6955bcba49e2112dab12582d5dc7b4
+          test "$(git hash-object index.html)" = 9ea8bcc0c0d779403b5cfd611e018c200e4ef8f7
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add clinical.html index.html
