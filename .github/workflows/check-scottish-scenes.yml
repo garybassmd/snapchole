@@ -1,4 +1,4 @@
-name: Review SnapChole slide layout
+name: Render and check the new SnapChole scenes
 on:
   push:
     branches: [scottish-cohort-20261228]
@@ -17,16 +17,131 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          google-chrome --version
-          node -v
+          test "$(git hash-object index.html)" = 5706e67f1b9557db5fdcfa5c49fb15fb2425a354
+          test "$(git hash-object clinical.html)" = 24afddccf794299a7a52d949b1a16f56cfab9f01
+          cat >/tmp/scot.js <<'SHARED'
+          // Scottish national cohort. Each bar uses the observed 90-day mortality and starts at zero.
+          const scotlandStudy=addResearchScene('What explains the survival difference in Scotland?',
+           'CLINICAL EVIDENCE   /   BEKHEIT ET AL. 2023',30,
+           'Across 46 Scottish hospitals, patients who underwent cholecystectomy during the index admission had lower 90-day mortality. National linkage captured deaths after discharge, but the records lacked disease severity and could not distinguish drainage from antibiotics alone. How much of the difference reflects selection for surgery? SnapChole records which options were feasible and available when the team chose a strategy, then follows recovery through day 90.',
+           ['Compare observed mortality in 47,558 patients with acute cholecystitis.','Distinguish the crude proportions from the adjusted odds ratio.','Ask what influenced the choice and what happened to patients afterward.'],before);
+          {
+           const v=scotlandStudy;
+           label(v,'47,558 patients with acute cholecystitis across 46 Scottish hospitals, 1997–2019',64,148,25,M);
+           label(v,'Observed 90-day mortality',64,219,28,T,0,99,true);
+           label(v,'Cholecystectomy during the index admission',64,279,22,N);
+           rect(v,64,320,264,34,T);
+           label(v,'1.6%',344,317,28,T,0,99,true);
+           label(v,'Nonoperative management',64,387,22,N);
+           rect(v,64,428,396,34,M);
+           label(v,'2.4%',476,425,28,N,0,99,true);
+           label(v,'Adjusted odds ratio for death with surgery',64,502,21,M,1);
+           label(v,'0.62 (95% CI, 0.55–0.70)',64,535,30,N,1,99,true);
+           rect(v,610,204,606,392,'#e6efdf',2);
+           label(v,'What can SnapChole add?',636,218,28,A,2,99,true);
+           label(v,'Which options were feasible?',636,279,23,N,2,99,true);
+           label(v,'We record severity, frailty and local access.',636,313,22,N,2);
+           label(v,'What did the team choose first?',636,375,23,N,2,99,true);
+           label(v,'We distinguish surgery, drainage and antibiotics alone.',636,410,21,N,2);
+           label(v,'How did patients recover?',636,472,23,N,2,99,true);
+           lines(v,['We track rescue procedures and days alive','and out of hospital through day 90.'],636,507,22,N,2);
+           label(v,'Bekheit M, et al. BJS Open. 2023;7(4):zrad073. doi:10.1093/bjsopen/zrad073',64,638,16,M);
+          }
+          
+          SHARED
+          cat >/tmp/timing.js <<'METHOD'
+          // Illustrative timing example. Retain early events in the first documented strategy.
+          const scotlandTiming=addResearchScene('Which group counts a death before surgery?',
+           'METHODS   /   IMMORTAL TIME BIAS   /   HYPOTHETICAL CASES',30,
+           'At time zero, all three options are feasible and available within 24 hours. Both teams choose surgery. If we classify patients by the operation they eventually receive, only those who survive to surgery can enter the operative group. This can bias the comparison in favor of surgery. The size of that bias in Scotland is unknown. SnapChole starts follow-up at the first documented decision, counts early deaths and retains the original strategy throughout. Residual confounding remains possible.',
+           ['Both patients meet the criteria for the three-way comparison.','Ask who must survive overnight to enter the operative group.','Keep both patients in the surgery-first group from time zero.'],clockScene);
+          {
+           const v=scotlandTiming;
+           label(v,'At the first decision, both patients have all three options. Both teams choose surgery.',64,150,25,M);
+           const left=64, middle=515, right=881;
+           label(v,'Overnight course',left,235,26,N,0,99,true);
+           label(v,'By treatment received',middle,235,25,T,1,99,true);
+           label(v,'By initial decision',right,235,25,A,2,99,true);
+           path(v,'M64 286 H1216',G,0,99,2);
+           path(v,'M64 390 H1216',G,0,99,2);
+           path(v,'M64 494 H1216',G,0,99,2);
+           label(v,'A',left,318,28,R,0,99,true);
+           label(v,'Dies before surgery',112,320,25,N);
+           label(v,'B',left,423,28,T,0,99,true);
+           label(v,'Undergoes surgery at 8 am',112,425,25,N);
+           label(v,'Nonoperative',middle,320,25,T,1,99,true);
+           label(v,'Operative',middle,425,25,T,1,99,true);
+           label(v,'Surgery first',right,320,25,A,2,99,true);
+           label(v,'Surgery first',right,425,25,A,2,99,true);
+           rect(v,64,523,1152,90,'#e6efdf',2);
+           label(v,'SnapChole starts follow-up at the first documented decision.',86,531,25,N,2,99,true);
+           label(v,'The early death counts in the surgery-first group and contributes zero days alive out of hospital.',86,571,21,N,2);
+           label(v,'SnapChole protocol, NCT07568080. Hypothetical example. The magnitude of bias in the Scottish cohort is unknown.',64,638,16,M);
+          }
+          
+          METHOD
           python3 - <<'PY'
           from pathlib import Path
-          import re
-          s=Path('index.html').read_text()
-          print('BEGIN-REVIEW')
-          for line in s.splitlines():
-           if line.strip().startswith(('function scene(','function label(','function lines(','function item(','function render','function draw','function show','function rect(','function cap(','function go(','function play','function move','function jump','function next','function steps','function prev','function title','const mainCount','function escape','const scene','const label','const render','function circles','function set','function open','function list')): print(line[:1300])
-          p=s.index('const mainCount=')
-          print(re.sub('[A-Za-z0-9+/=]{300,}', '[asset]',s[p:p+17500]))
-          print('END-REVIEW')
+          anchor='// The original talk is preserved. Re-index arrow markers after inserting scenes.'
+          notes='(s===acker||'
+          for fn in ('clinical.html','index.html'):
+           p=Path(fn)
+           s=p.read_text()
+           assert s.count(anchor)==s.count(notes)==1
+           new=Path('/tmp/scot.js').read_text()
+           cond='s===scotlandStudy'
+           if fn=='index.html':
+            new+=Path('/tmp/timing.js').read_text()
+            cond+='||s===scotlandTiming'
+           ref = """("""+cond+""")?'<p><a href="https://doi.org/10.1093/bjsopen/zrad073" target="_blank" rel="noopener">Bekheit M, et al. BJS Open. 2023;7(4):zrad073.</a> Tables 2 and 3 report crude mortality and adjusted odds, respectively. <a href="https://cesor.org/snapchole/#study-design" target="_blank" rel="noopener">SnapChole study design</a>.</p>':"""
+           s=s.replace(anchor,new+anchor).replace(notes,ref+notes)
+           p.write_text(s)
           PY
+          git hash-object clinical.html index.html
+          cat > /tmp/check.js <<'CHECK'
+          document.fonts.ready.then(()=>{
+           try {
+           const n=new URLSearchParams(location.search).get('check'),isClinic=location.pathname.includes('clinical');
+           const assert=(cond,x)=>{if(!cond)throw Error(x)};
+           const studyIndex=scenes.indexOf(scotlandStudy);
+           const indices=isClinic?[studyIndex]:[studyIndex,scenes.indexOf(scotlandTiming)];
+           console.log('DECK '+JSON.stringify([mainCount,totalTalkSeconds,indices.map(i=>i+1),scenes.map(v=>v.title)]));
+           assert(mainCount===(isClinic?19:content.filter(c=>c.seconds>0).length),'count');
+           assert(totalTalkSeconds===(isClinic?510:780),'duration');
+           assert(scenes.length===content.length,'notes count');
+           assert(scenes[studyIndex+1]===(isClinic?clinicalAcker:acker),'evidence order');
+           for(const i of indices){
+            const v=scenes[i];
+            go(i,0);render(false);
+            assert(i>0&&current===i&&step===0&&i<mainCount,'navigation');
+            assert(document.querySelector('#notes').innerHTML.includes('zrad073'),'reference');
+            next();assert(step===1,'build 1');next();assert(step===2,'build 2');render(false);
+            const bounds=v.el.getBoundingClientRect(), boxes=[];
+            for (const t of v.el.querySelectorAll('text')){
+             const b=t.getBoundingClientRect();
+             if(b.right>bounds.right-12||b.bottom>bounds.bottom-18)console.log('FIT WARNING '+t.textContent);
+             for(const [r,str] of boxes) if(b.left<r.right&&b.right>r.left&&b.top<r.bottom-1&&b.bottom>r.top+1)console.log('FIT WARNING '+str+' / '+t.textContent);
+             boxes.push([b,t.textContent]);
+            }
+            next();stopPlay();assert(current===i+1,'next');prev();assert(current===i&&step===2,'prev');
+            overview();assert(document.querySelector('#overview').textContent.includes(v.title),'index');overview();
+           }
+           go(indices[+n],2);render(false);console.log('PASS-SLIDES '+location.href);
+           }catch(e){console.error('FAIL-SLIDES '+e.stack)}
+          });
+          CHECK
+          for pair in clinical:0 index:1; do
+           file=${pair%:*}
+           num=${pair#*:}
+           cp "$file.html" "/tmp/$file.html"
+           printf '<script>' >> "/tmp/$file.html"
+           cat /tmp/check.js >> "/tmp/$file.html"
+           printf '</script>' >> "/tmp/$file.html"
+           google-chrome --headless --disable-dev-shm-usage --disable-gpu --disable-background-networking --user-data-dir="/tmp/chrome-$file" --window-size=1280,720 --force-prefers-reduced-motion --virtual-time-budget=3800 --enable-logging=stderr --screenshot="/tmp/$file.png" "file:///tmp/$file.html?check=$num#2.0" 2>"/tmp/$file.log" || { tail -c 1800 "/tmp/$file.log"; exit 1; }
+           grep -E 'CONSOLE|WARNING.*FIT' "/tmp/$file.log" | cut -c1-1990 || true
+           convert "/tmp/$file.png" -resize 850x -quality 69 "/tmp/$file.jpg"
+           echo "SHOT-$file"
+           base64 -w 2048 "/tmp/$file.jpg"
+           echo "DONE-$file"
+           grep -q PASS-SLIDES "/tmp/$file.log"
+          done
