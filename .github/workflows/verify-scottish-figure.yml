@@ -1,0 +1,59 @@
+name: Check published Scottish sources and project the map for the slide
+on:
+  push:
+    branches: [scotland-map-flow-20261228]
+    paths: [.github/workflows/verify-scottish-figure.yml]
+permissions:
+  contents: read
+jobs:
+  slides:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test offline slide deck
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install -q shapely pyproj
+          python3 - <<'PY'
+          import urllib.request as u, zipfile, re, io, json, html, xml.etree.ElementTree as et
+          from shapely.geometry import shape
+          from shapely.ops import transform
+          from pyproj import Transformer
+          def get(url):
+           return u.urlopen(url,timeout=22).read()
+          def fetch_doc():
+           data=get("https://pmc-oa-opendata.s3.amazonaws.com/?list-type=2&prefix=PMC10424165")
+           keys=re.findall("<Key>(.*?)</Key>",data.decode())
+           print(keys)
+           for k in keys:
+            if k.endswith('.docx'):
+             xml=zipfile.ZipFile(io.BytesIO(get('https://pmc-oa-opendata.s3.amazonaws.com/'+k))).read('word/document.xml')
+             print('SI:', ' '.join(et.fromstring(xml).itertext())[:5500])
+          def fetch_ellsa():
+           s=get('https://learn.nes.nhs.scot/16164').decode()
+           links=[html.unescape(l) for l in re.findall('href="([^"]+)"',s) if '.pdf' in l.lower()]
+           if links:
+            open('/tmp/ellsa.pdf','wb').write(get(links[0]))
+          def get_map():
+           data=json.loads(get('https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_0_map_subunits.geojson'))
+           sc=next(f for f in data['features'] if f['properties']['SUBUNIT']=='Scotland' or f['properties']['NAME']=='Scotland')
+           proj=Transformer.from_crs("EPSG:4326","EPSG:27700",always_xy=True).transform
+           geom=transform(proj,shape(sc['geometry'])).simplify(1200)
+           print('MAP-SOURCE',sc['properties']['NAME'],geom.bounds)
+           print('PATHDATA')
+           for pol in geom.geoms:
+            if pol.area>3e6: print(json.dumps([[round(x/100),round(y/100)] for x,y in pol.exterior.coords],separators=(',',':')))
+           print('PATHEND')
+          for f in (get_map,fetch_doc,fetch_ellsa):
+           try:f()
+           except Exception as e:print(f.__name__,str(e)[:100])
+          PY
+          if test -s /tmp/ellsa.pdf; then
+           which pdftotext || sudo apt-get install -y poppler-utils > /dev/null
+           pdftotext -layout /tmp/ellsa.pdf /tmp/ellsa.txt
+           grep -i -E 'Hospital|Infirmary|Raigmore|Ninewells' /tmp/ellsa.txt | head -75 || true
+          fi
