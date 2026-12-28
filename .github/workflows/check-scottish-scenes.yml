@@ -45,7 +45,8 @@ jobs:
            label(v,'We compare surgery, drainage and antibiotics alone.',636,410,21,N,2);
            label(v,'How did patients recover?',636,472,23,N,2,99,true);
            lines(v,['We track rescue procedures and days alive','and out of hospital through day 90.'],636,507,22,N,2);
-           label(v,'Bekheit M, et al. BJS Open. 2023;7(4):zrad073. doi:10.1093/bjsopen/zrad073',64,638,16,M);
+           label(v,'The Scottish data lacked severity measures. Patient selection may explain part of the difference.',64,600,21,N,1,99,true);
+           label(v,'Bekheit M, et al. BJS Open. 2023;7(4):zrad073. doi:10.1093/bjsopen/zrad073',124,658,16,M);
           }
           
           SHARED
@@ -74,9 +75,9 @@ jobs:
            label(v,'Surgery first',right,320,25,A,2,99,true);
            label(v,'Surgery first',right,425,25,A,2,99,true);
            rect(v,64,523,1152,90,'#e6efdf',2);
-           label(v,'SnapChole starts follow-up at the first documented decision.',86,531,25,N,2,99,true);
-           label(v,'Patient A remains in the surgery-first group with zero days alive and out of hospital.',86,571,21,N,2);
-           label(v,'SnapChole protocol, NCT07568080. Hypothetical example. The magnitude of bias in the Scottish cohort is unknown.',64,638,16,M);
+           label(v,'Only patients who survive to surgery can enter the operative group.',86,531,25,N,2,99,true);
+           label(v,'SnapChole counts both patients from the first decision. Patient A contributes zero days alive and out of hospital.',86,571,20,N,2);
+           label(v,'SnapChole protocol, NCT07568080. Hypothetical example. The size of any bias in the Scottish cohort is unknown.',124,658,16,M);
           }
           
           METHOD
