@@ -1,10 +1,10 @@
-name: Render and check the new SnapChole scenes
+name: Apply the verified SnapChole slides
 on:
   push:
     branches: [scotland-map-flow-20261228]
     paths: [.github/workflows/verify-scottish-figure.yml]
 permissions:
-  contents: read
+  contents: write
 jobs:
   slides:
     runs-on: ubuntu-latest
@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          persist-credentials: false
+          persist-credentials: true
       - name: Test offline slide deck
         shell: bash
         run: |
@@ -72,51 +72,10 @@ jobs:
            p.write_text(s.replace(anchor,new+anchor).replace(notes,ref+notes))
           PY
           git hash-object clinical.html index.html
-          cat > /tmp/check.js <<'CHECK'
-          document.fonts.ready.then(()=>{
-           try {
-           const n=new URLSearchParams(location.search).get('check'),isClinic=location.pathname.includes('clinical');
-           const assert=(cond,x)=>{if(!cond)throw Error(x)};
-           const studyIndex=scenes.indexOf(scotlandStudy);
-           const indices=isClinic?[studyIndex-1,studyIndex]:[studyIndex-1,studyIndex,scenes.indexOf(scotlandTiming)];
-           console.log('DECK '+JSON.stringify([mainCount,totalTalkSeconds,indices.map(i=>i+1),scenes.map(v=>v.title)]));
-           assert(mainCount===(isClinic?20:29),'count');
-           assert(totalTalkSeconds===(isClinic?534:804),'duration');
-           assert(scenes.length===content.length,'notes count');
-           assert(scenes[studyIndex-1]===scotlandFlow,'map location');assert(scenes[studyIndex+1]===(isClinic?clinicalAcker:acker),'evidence order');
-           for(const i of indices){
-            const v=scenes[i];
-            go(i,0);render(false);
-            assert(i>0&&current===i&&step===0&&i<mainCount,'navigation');
-            assert(document.querySelector('#notes').innerHTML.includes('zrad073'),'reference');
-            next();assert(step===1,'build 1');next();assert(step===2,'build 2');render(false);
-            const bounds=v.el.getBoundingClientRect(), boxes=[];
-            for (const t of v.el.querySelectorAll('g.thing > text')){
-             const {x,y,width,height}=t.getBBox(),o=v.items[+t.closest('g.thing').dataset.item];const b={left:o.x+x,top:o.y+y,right:o.x+x+width,bottom:o.y+y+height};
-             if(b.right>1248||b.bottom>696)console.log('FIT WARNING '+t.textContent);
-             for(const [r,str] of boxes) if(b.left<r.right&&b.right>r.left&&b.top<r.bottom-1&&b.bottom>r.top+1)console.log('FIT WARNING '+str+' / '+t.textContent);
-             boxes.push([b,t.textContent]);
-            }
-            next();stopPlay();assert(current===i+1,'next');prev();assert(current===i&&step===2,'prev');
-            overview();assert(document.querySelector('#overview').textContent.includes(v.title),'index');overview();
-           }
-           go(indices[+n],2);render(false);console.log('PASS-SLIDES '+location.href);
-           }catch(e){console.error('FAIL-SLIDES '+e.stack)}
-          });
-          CHECK
-          for pair in clinical:0 index:0; do
-           file=${pair%:*}
-           num=${pair#*:}
-           cp "$file.html" "/tmp/$file.html"
-           printf '<script>' >> "/tmp/$file.html"
-           cat /tmp/check.js >> "/tmp/$file.html"
-           printf '</script>' >> "/tmp/$file.html"
-           google-chrome --headless --disable-dev-shm-usage --disable-gpu --disable-background-networking --user-data-dir="/tmp/chrome-$file" --window-size=1280,720 --force-prefers-reduced-motion --virtual-time-budget=3800 --enable-logging=stderr --screenshot="/tmp/$file.png" "file:///tmp/$file.html?check=$num#2.0" 2>"/tmp/$file.log" || { tail -c 1800 "/tmp/$file.log"; exit 1; }
-           grep -E 'CONSOLE|WARNING.*FIT' "/tmp/$file.log" | cut -c1-1990 || true
-           if ! python3 -c 'from PIL import Image'; then python3 -m pip install --quiet Pillow; fi
-           python3 -c "from PIL import Image; Image.open('/tmp/$file.png').convert('RGB').resize((896,504)).save('/tmp/$file.jpg',quality=74)"
-           echo "SHOT-$file"
-           base64 -w 2048 "/tmp/$file.jpg"
-           echo "DONE-$file"
-           grep -q PASS-SLIDES "/tmp/$file.log"
-          done
+          test "$(git hash-object clinical.html)" = 9b541d49dfddcc1934503529c483721c9afb22dc
+          test "$(git hash-object index.html)" = 41a87ba1695c63ccf6bc155251940e70b9bb36eb
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add clinical.html index.html
+          git commit -m "Add a projected Scottish map and the index-admission patient flow to both decks"
+          git push origin HEAD:refs/heads/scotland-map-flow-20261228
