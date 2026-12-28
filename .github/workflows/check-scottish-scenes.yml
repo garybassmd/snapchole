@@ -42,7 +42,7 @@ jobs:
            label(v,'Which options were feasible?',636,279,23,N,2,99,true);
            label(v,'We record severity, frailty and local access.',636,313,22,N,2);
            label(v,'What did the team choose first?',636,375,23,N,2,99,true);
-           label(v,'We distinguish surgery, drainage and antibiotics alone.',636,410,21,N,2);
+           label(v,'We compare surgery, drainage and antibiotics alone.',636,410,21,N,2);
            label(v,'How did patients recover?',636,472,23,N,2,99,true);
            lines(v,['We track rescue procedures and days alive','and out of hospital through day 90.'],636,507,22,N,2);
            label(v,'Bekheit M, et al. BJS Open. 2023;7(4):zrad073. doi:10.1093/bjsopen/zrad073',64,638,16,M);
@@ -75,7 +75,7 @@ jobs:
            label(v,'Surgery first',right,425,25,A,2,99,true);
            rect(v,64,523,1152,90,'#e6efdf',2);
            label(v,'SnapChole starts follow-up at the first documented decision.',86,531,25,N,2,99,true);
-           label(v,'The early death counts in the surgery-first group and contributes zero days alive out of hospital.',86,571,21,N,2);
+           label(v,'Patient A remains in the surgery-first group with zero days alive and out of hospital.',86,571,21,N,2);
            label(v,'SnapChole protocol, NCT07568080. Hypothetical example. The magnitude of bias in the Scottish cohort is unknown.',64,638,16,M);
           }
           
@@ -118,8 +118,8 @@ jobs:
             next();assert(step===1,'build 1');next();assert(step===2,'build 2');render(false);
             const bounds=v.el.getBoundingClientRect(), boxes=[];
             for (const t of v.el.querySelectorAll('text')){
-             const b=t.getBoundingClientRect();
-             if(b.right>bounds.right-12||b.bottom>bounds.bottom-18)console.log('FIT WARNING '+t.textContent);
+             const {x,y,width,height}=t.getBBox(),o=v.items[+t.closest('g.thing').dataset.item];const b={left:o.x+x,top:o.y+y,right:o.x+x+width,bottom:o.y+y+height};
+             if(b.right>1248||b.bottom>696)console.log('FIT WARNING '+t.textContent);
              for(const [r,str] of boxes) if(b.left<r.right&&b.right>r.left&&b.top<r.bottom-1&&b.bottom>r.top+1)console.log('FIT WARNING '+str+' / '+t.textContent);
              boxes.push([b,t.textContent]);
             }
@@ -139,7 +139,8 @@ jobs:
            printf '</script>' >> "/tmp/$file.html"
            google-chrome --headless --disable-dev-shm-usage --disable-gpu --disable-background-networking --user-data-dir="/tmp/chrome-$file" --window-size=1280,720 --force-prefers-reduced-motion --virtual-time-budget=3800 --enable-logging=stderr --screenshot="/tmp/$file.png" "file:///tmp/$file.html?check=$num#2.0" 2>"/tmp/$file.log" || { tail -c 1800 "/tmp/$file.log"; exit 1; }
            grep -E 'CONSOLE|WARNING.*FIT' "/tmp/$file.log" | cut -c1-1990 || true
-           convert "/tmp/$file.png" -resize 850x -quality 69 "/tmp/$file.jpg"
+           if ! python3 -c 'from PIL import Image'; then python3 -m pip install --quiet Pillow; fi
+           python3 -c "from PIL import Image; Image.open('/tmp/$file.png').convert('RGB').resize((896,504)).save('/tmp/$file.jpg',quality=74)"
            echo "SHOT-$file"
            base64 -w 2048 "/tmp/$file.jpg"
            echo "DONE-$file"
