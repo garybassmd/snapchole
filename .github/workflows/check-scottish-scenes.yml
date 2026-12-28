@@ -1,0 +1,32 @@
+name: Review SnapChole slide layout
+on:
+  push:
+    branches: [scottish-cohort-20261228]
+    paths: [.github/workflows/check-scottish-scenes.yml]
+permissions:
+  contents: read
+jobs:
+  slides:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test offline slide deck
+        shell: bash
+        run: |
+          set -euo pipefail
+          google-chrome --version
+          node -v
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          s=Path('index.html').read_text()
+          print('BEGIN-REVIEW')
+          for line in s.splitlines():
+           if line.strip().startswith(('function scene(','function label(','function lines(','function item(','function render','function draw','function show','function rect(','function cap(','function go(','function play','function move','function jump','function next','function steps','function prev','function title','const mainCount','function escape','const scene','const label','const render','function circles','function set','function open','function list')): print(line[:1300])
+          p=s.index('const mainCount=')
+          print(re.sub('[A-Za-z0-9+/=]{300,}', '[asset]',s[p:p+17500]))
+          print('END-REVIEW')
+          PY
