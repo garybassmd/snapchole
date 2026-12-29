@@ -1,0 +1,86 @@
+name: Verify SnapChole EAST slides
+on:
+  push:
+    branches: [snapchole-east-e002191]
+    paths: ['.github/workflows/snapchole-east-e002191.yml']
+permissions:
+  contents: write
+jobs:
+  check:
+    if: github.event.head_commit.message != 'Remove temporary slide verification workflow'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check both revised slides in Chrome and save only verified HTML
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          for f, scene in [('clinical.html',"// EAST practice management guideline, 2026. The two comparisons have different target populations.\nconst eastEvidence=addResearchScene('When should we add a drain to antibiotics?',\n 'CLINICAL EVIDENCE   /   CHOCOLATE AND EAST',32,\n 'In CHOCOLATE, selected high-risk patients had fewer major complications with surgery than with drainage. EAST asked a different question. In hemodynamically stable patients at high surgical risk, it conditionally favors antibiotics alone over adding a drain. For stable patients presenting more than five days after symptom onset, EAST made no recommendation. When all three options are feasible, which gives patients more days alive and out of hospital?',\n [\"Identify the two treatments that CHOCOLATE compared.\",\"Distinguish the decision to add drainage from the decision to operate.\",\"Ask which options the team could start here within 24 hours at the first documented senior decision.\"],before);\n{\n const v=eastEvidence,green='#46743d';\n const centered=(x,y,t,k=0)=>item(v,x,y,'<text text-anchor=\"middle\" font-size=\"21\" font-weight=\"700\" fill=\"'+N+'\">'+esc(t)+'</text>',k);\n centered(313,167,'Cholecystectomy');\n icon(v,'surgery-first',267,178,92);\n icon(v,'drainage-first',117,377,92);\n centered(163,497,'Percutaneous');\n centered(163,523,'drainage');\n icon(v,'antimicrobial-only',418,377,92,1);\n centered(464,497,'Antibiotics alone',1);\n path(v,'M275 271 L194 372',T,0,99,5);\n path(v,'M218 423 H409',green,1,99,5);\n item(v,0,0,'<path d=\"M351 271 L432 372\" stroke=\"'+M+'\" stroke-dasharray=\"8 9\" stroke-width=\"4\" fill=\"none\"/><circle cx=\"392\" cy=\"322\" r=\"24\" fill=\"#edf2f6\"/><text x=\"392\" y=\"332\" text-anchor=\"middle\" font-size=\"30\" font-weight=\"700\" fill=\"'+N+'\">?</text>',2);\n label(v,'CHOCOLATE randomized trial',600,141,26,T,0,99,true);\n lines(v,['In selected high-risk patients, laparoscopic','cholecystectomy led to fewer major complications','than percutaneous drainage.'],600,182,22,N);\n label(v,'EAST guideline, 2026',600,286,26,green,1,99,true);\n lines(v,['For hemodynamically stable patients at high','surgical risk, EAST conditionally favors antibiotics','alone over adding percutaneous drainage.'],600,327,22,N,1);\n label(v,'Presentation >5 days after symptom onset',600,433,24,N,2,99,true);\n lines(v,['EAST made no recommendation for stable','patients presenting this late.'],600,470,22,N,2);\n rect(v,64,548,1152,90,'#e6efdf',2);\n label(v,'If all three options are feasible, which should we choose first?',84,554,26,N,2,99,true);\n label(v,'SnapChole compares days alive and out of hospital through day 90 in patients with Grade II or III disease.',84,595,21,N,2);\n const cite=(x,url,ref)=>item(v,x,674,'<a href=\"'+url+'\" target=\"_blank\" rel=\"noopener noreferrer\" onclick=\"event.stopPropagation()\"><text font-size=\"16\" fill=\"'+M+'\" text-decoration=\"underline\">'+esc(ref)+'</text></a>');\n cite(124,'https://www.bmj.com/content/363/bmj.k3965','Loozen et al. BMJ. 2018;363:k3965.');\n cite(434,'https://tsaco.bmj.com/content/11/3/e002191','Ratnasekera et al. Trauma Surg Acute Care Open. 2026;11:e002191.');\n}\n\n"), ('index.html',"// EAST practice management guideline, 2026. The two comparisons have different target populations.\nconst eastEvidence=addResearchScene('Can two comparisons rank three strategies?',\n 'COMPARATIVE EFFECTIVENESS   /   CHOCOLATE AND EAST',32,\n 'CHOCOLATE randomized selected high-risk patients to surgery or drainage. EAST conditionally favors antibiotics alone over adding drainage in stable patients at high surgical risk. A shared comparator does not make the populations interchangeable. EAST made no recommendation for stable patients presenting after five days of symptoms. SnapChole compares initial decisions in Grade II or III disease when all three options are feasible and locally available within 24 hours.',\n [\"Identify the trial population and its major complication endpoint.\",\"A shared drainage comparator does not establish transitivity across populations or outcomes.\",\"At the first documented senior decision, assess feasibility and access to each strategy. Compare days alive and out of hospital through day 90.\"],before);\n{\n const v=eastEvidence,green='#46743d';\n const centered=(x,y,t,k=0)=>item(v,x,y,'<text text-anchor=\"middle\" font-size=\"21\" font-weight=\"700\" fill=\"'+N+'\">'+esc(t)+'</text>',k);\n centered(313,167,'Cholecystectomy');\n icon(v,'surgery-first',267,178,92);\n icon(v,'drainage-first',117,377,92);\n centered(163,497,'Percutaneous');\n centered(163,523,'drainage');\n icon(v,'antimicrobial-only',418,377,92,1);\n centered(464,497,'Antibiotics alone',1);\n path(v,'M275 271 L194 372',T,0,99,5);\n path(v,'M218 423 H409',green,1,99,5);\n item(v,0,0,'<path d=\"M351 271 L432 372\" stroke=\"'+M+'\" stroke-dasharray=\"8 9\" stroke-width=\"4\" fill=\"none\"/><circle cx=\"392\" cy=\"322\" r=\"24\" fill=\"#edf2f6\"/><text x=\"392\" y=\"332\" text-anchor=\"middle\" font-size=\"30\" font-weight=\"700\" fill=\"'+N+'\">?</text>',2);\n label(v,'CHOCOLATE randomized trial',600,141,26,T,0,99,true);\n lines(v,['In selected high-risk patients, laparoscopic','cholecystectomy led to fewer major complications','than percutaneous drainage.'],600,182,22,N);\n label(v,'EAST guideline, 2026',600,286,26,green,1,99,true);\n lines(v,['For hemodynamically stable patients at high','surgical risk, EAST conditionally favors antibiotics','alone over adding percutaneous drainage.'],600,327,22,N,1);\n label(v,'Presentation >5 days after symptom onset',600,433,24,N,2,99,true);\n lines(v,['EAST made no recommendation for stable','patients presenting this late.'],600,470,22,N,2);\n rect(v,64,548,1152,90,'#e6efdf',2);\n label(v,'A shared comparator cannot establish a treatment ranking here.',84,554,26,N,2,99,true);\n label(v,'At the first senior decision, all three options must be feasible and available locally to start within 24 hours.',84,595,21,N,2);\n const cite=(x,url,ref)=>item(v,x,674,'<a href=\"'+url+'\" target=\"_blank\" rel=\"noopener noreferrer\" onclick=\"event.stopPropagation()\"><text font-size=\"16\" fill=\"'+M+'\" text-decoration=\"underline\">'+esc(ref)+'</text></a>');\n cite(124,'https://www.bmj.com/content/363/bmj.k3965','Loozen et al. BMJ. 2018;363:k3965.');\n cite(434,'https://tsaco.bmj.com/content/11/3/e002191','Ratnasekera et al. Trauma Surg Acute Care Open. 2026;11:e002191.');\n}\n\n")]:
+              path = Path(f)
+              data = path.read_bytes()
+              marker = b'// The original talk is preserved. Re-index arrow markers after inserting scenes.'
+              assert data.count(marker)==1 and b'const eastEvidence=' not in data
+              path.write_bytes(data.replace(marker, scene.encode()+marker))
+          PY
+          npm install --prefix "$RUNNER_TEMP" --no-audit --ignore-scripts playwright-core@1.51.1
+          cat > "$RUNNER_TEMP/preview.cjs" <<'NODE'
+          const {chromium}=require('playwright-core');
+          const {pathToFileURL}=require('node:url');
+          const assert=require('node:assert/strict');
+          (async()=>{
+           const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+           try{
+           for(const name of ['clinical','index']){
+           const p=await browser.newPage({viewport:{width:1280,height:720}});
+           const errors=[];
+           p.on('pageerror',e=>errors.push(e.message));
+           await p.goto(pathToFileURL(process.cwd()+'/'+name+'.html').href+'#2.0');
+           await p.evaluate(()=>document.fonts.ready);
+           assert.deepEqual(errors,[]);
+           const info=await p.evaluate(()=>{
+           const idx=scenes.indexOf(eastEvidence);
+           go(idx,0);
+           return {slide:idx+1,mainCount,talkDurationLabel,prior:scenes[idx-1]===before,after:scenes[idx+1]===scotlandFlow,script:content[idx].script.length,links:eastEvidence.el.querySelectorAll('a').length,aligned:scenes.length===content.length && content[idx].title===eastEvidence.title,icons:[...eastEvidence.el.querySelectorAll('image')].every(i=>i.href.baseVal.startsWith('data:image'))}
+           });
+           console.log('SCENE',name,JSON.stringify(info));
+           assert(info.prior&&info.after&&info.aligned&&info.icons&&info.links===2&&info.script>300);
+           for(let n=0;n<3;n++){
+           if(n) await p.keyboard.press('ArrowRight');
+           await p.waitForTimeout(1100);
+           const state=await p.evaluate(()=>{
+           const texts=[...eastEvidence.el.querySelectorAll('g[aria-hidden="false"] text')];
+           let boxes=texts.map(e=>{let {top,left,right,bottom}=e.getBoundingClientRect();return {top,left,right,bottom,t:e.textContent}});
+           let problems=[];
+           boxes.forEach((a,i)=>{
+           if(a.left<42||a.right>1227||a.top<126||a.bottom>690)problems.push(a);
+           for(let b of boxes.slice(i+1))if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2)problems.push([a,b])
+           });
+           return {step,problems,notes:document.querySelector('#notes').textContent.includes(content[current].script),text:boxes.map(a=>a.t).join(' ')};
+           });
+           console.log('BUILD',n,JSON.stringify(state.problems));
+           assert.equal(state.step,n);assert(state.notes);assert.deepEqual(state.problems,[]);
+           assert.equal(state.text.includes('conditionally'),n>=1);
+           assert.equal(state.text.includes('>5 days'),n===2);
+           }
+           await p.keyboard.press('ArrowRight');
+           assert(await p.evaluate(()=>scenes[current]===scotlandFlow));
+           await p.keyboard.press('ArrowLeft');
+           assert(await p.evaluate(()=>scenes[current]===eastEvidence&&step===2));
+           await p.evaluate(()=>playScene());
+           await p.waitForFunction(()=>step===2&&scenes[current]===eastEvidence,{},{timeout:10500});
+           assert.deepEqual(errors,[]);
+           console.log('PASS',name);
+           await p.close()
+           }
+           }finally{await browser.close()}
+          })().catch(err=>{console.error(err);process.exit(1)});
+          NODE
+          node "$RUNNER_TEMP/preview.cjs"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- clinical.html index.html
+          git diff --cached --stat
+          git commit -m "Add the 2026 EAST guideline and its clinical and methodological implications to both SnapChole talks"
+          git push origin HEAD:refs/heads/snapchole-east-e002191
