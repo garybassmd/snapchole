@@ -96,10 +96,11 @@ jobs:
            }
            }
            }
-           await p.context().route('https://www.ovid.com/**',r=>r.fulfill({body:'Link test'}));
+           await p.context().route('https://www.ovid.com/**',r=>r.fulfill({status:200,contentType:'text/html',body:'<title>Link test</title>'}));
            const popup=p.waitForEvent('popup',{timeout:6000});
            await p.locator('#jtacs-qr').click({timeout:5000});
            const tab=await popup;
+           await tab.waitForURL(url,{timeout:7000,waitUntil:'domcontentloaded'});
            assert.equal(tab.url(),url);
            await tab.close();
            assert(await p.evaluate(()=>current===mainCount-1&&step===scenes[current].max));
