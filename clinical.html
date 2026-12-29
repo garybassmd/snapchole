@@ -719,6 +719,38 @@ const scotlandFlow=addResearchScene('Acute cholecystitis in Scotland, 1997–201
  label(v,'Bekheit M, et al. BJS Open. 2023;7(4):zrad073. Tables 1 and 2. Map from Natural Earth, 1:10 million.',124,658,16,M);
 }
 
+// EAST practice management guideline, 2026. The two comparisons have different target populations.
+const eastEvidence=addResearchScene('When should we add a drain to antibiotics?',
+ 'CLINICAL EVIDENCE   /   CHOCOLATE AND EAST',32,
+ 'In CHOCOLATE, selected high-risk patients had fewer major complications with surgery than with drainage. EAST asked a different question. In hemodynamically stable patients at high surgical risk, it conditionally favors antibiotics alone over adding a drain. For stable patients presenting more than five days after symptom onset, EAST made no recommendation. When all three options are feasible, which gives patients more days alive and out of hospital?',
+ ["Identify the two treatments that CHOCOLATE compared.","Distinguish the decision to add drainage from the decision to operate.","Ask which options the team could start here within 24 hours at the first documented senior decision."],before);
+{
+ const v=eastEvidence,green='#46743d';
+ const centered=(x,y,t,k=0)=>item(v,x,y,'<text text-anchor="middle" font-size="21" font-weight="700" fill="'+N+'">'+esc(t)+'</text>',k);
+ centered(313,167,'Cholecystectomy');
+ icon(v,'surgery-first',267,178,92);
+ icon(v,'drainage-first',117,377,92);
+ centered(163,497,'Percutaneous');
+ centered(163,523,'drainage');
+ icon(v,'antimicrobial-only',418,377,92,1);
+ centered(464,497,'Antibiotics alone',1);
+ path(v,'M275 271 L194 372',T,0,99,5);
+ path(v,'M218 423 H409',green,1,99,5);
+ item(v,0,0,'<path d="M351 271 L432 372" stroke="'+M+'" stroke-dasharray="8 9" stroke-width="4" fill="none"/><circle cx="392" cy="322" r="24" fill="#edf2f6"/><text x="392" y="332" text-anchor="middle" font-size="30" font-weight="700" fill="'+N+'">?</text>',2);
+ label(v,'CHOCOLATE randomized trial',600,141,26,T,0,99,true);
+ lines(v,['In selected high-risk patients, laparoscopic','cholecystectomy led to fewer major complications','than percutaneous drainage.'],600,182,22,N);
+ label(v,'EAST guideline, 2026',600,286,26,green,1,99,true);
+ lines(v,['For hemodynamically stable patients at high','surgical risk, EAST conditionally favors antibiotics','alone over adding percutaneous drainage.'],600,327,22,N,1);
+ label(v,'Presentation >5 days after symptom onset',600,433,24,N,2,99,true);
+ lines(v,['EAST made no recommendation for stable','patients presenting this late.'],600,470,22,N,2);
+ rect(v,64,548,1152,90,'#e6efdf',2);
+ label(v,'If all three options are feasible, which should we choose first?',84,554,26,N,2,99,true);
+ label(v,'SnapChole compares days alive and out of hospital through day 90 in patients with Grade II or III disease.',84,595,21,N,2);
+ const cite=(x,url,ref)=>item(v,x,674,'<a href="'+url+'" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"><text font-size="16" fill="'+M+'" text-decoration="underline">'+esc(ref)+'</text></a>');
+ cite(124,'https://www.bmj.com/content/363/bmj.k3965','Loozen et al. BMJ. 2018;363:k3965.');
+ cite(434,'https://tsaco.bmj.com/content/11/3/e002191','Ratnasekera et al. Trauma Surg Acute Care Open. 2026;11:e002191.');
+}
+
 // The original talk is preserved. Re-index arrow markers after inserting scenes.
 scenes.forEach((v,i)=>v.items.forEach(o=>{if(o.html.includes('marker-end'))o.html=o.html.replace(/url\(#arrow\d+\)/g,'url(#arrow'+(i+1)+')')}));
 
